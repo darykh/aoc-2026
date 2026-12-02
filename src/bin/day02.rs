@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fs::File;
 use std::io::{self, BufRead};
 use std::path::Path;
@@ -14,6 +15,8 @@ fn main() {
                     previous = current;
                 }
             println!("Total distance : {}", distance);
+            let input = "rybryb";
+            sort_program(input);
         }
     }
 }
@@ -23,12 +26,49 @@ fn find_position(position_to_find: char) -> Option<usize> {
     pattern.chars().position(|x| x == position_to_find)
 }
 
+fn sort_program(program: &str) {
+    let mut map:HashMap<usize, char> = HashMap::new();
+    let mut views: HashMap<char, usize> = HashMap::new();
+    let pattern = "roygbv";
+    let waypoints = program.chars();
+    for waypoint in waypoints {
+        println!("waypoint : {}", waypoint);
+        println!("index : {:?}", pattern.chars().position(|x| x == waypoint).unwrap());
+        *views.entry(waypoint).or_insert(0) += 1;
+        map.insert(pattern.chars().position(|x| x == waypoint).unwrap(), waypoint);
+    }
+    println!("{}", map.len());
+    for (char, &key) in map.iter() {
+        println!("map {}: {:?}", char, key);
+    }
+    for (char, key) in views.iter() {
+        println!("views {}: {:?}", char, key);
+    }
+
+    let red_occurences = (views.get(&'r')).unwrap();
+
+    let mut distance = 0;
+
+    if *red_occurences > 0 {
+        distance = (red_occurences - 1) * 6;
+    }
+
+    for i in (1..=5).rev() {
+        let mut previous = 0;
+        if map.get(&i) != None {
+            if *views.get(map.get(&i)).unwrap() != None {
+                distance += calculate_movement(previous, find_position(map.get(&i)));
+                distance += (*views.get(map.get(&i)).unwrap() - 1) * 6;
+            }
+            previous = find_position(map.get(&i));
+        }
+    }
+}
+
 fn calculate_movement(
     actual_position_in_pattern: Option<usize>,
     next_position_in_pattern: Option<usize>,
 ) -> usize {
-    // logic distance = abs(actual_position - next_position)
-
     if actual_position_in_pattern == next_position_in_pattern {
         return 6
     }
