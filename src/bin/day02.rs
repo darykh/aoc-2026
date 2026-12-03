@@ -15,8 +15,8 @@ fn main() {
                     previous = current;
                 }
             println!("Total distance : {}", distance);
-            let input = "rybryb";
-            sort_program(input);
+            let input = line;
+            sort_program(&input);
         }
     }
 }
@@ -32,8 +32,6 @@ fn sort_program(program: &str) {
     let pattern = "roygbv";
     let waypoints = program.chars();
     for waypoint in waypoints {
-        println!("waypoint : {}", waypoint);
-        println!("index : {:?}", pattern.chars().position(|x| x == waypoint).unwrap());
         *views.entry(waypoint).or_insert(0) += 1;
         map.insert(pattern.chars().position(|x| x == waypoint).unwrap(), waypoint);
     }
@@ -45,24 +43,22 @@ fn sort_program(program: &str) {
         println!("views {}: {:?}", char, key);
     }
 
-    let red_occurences = (views.get(&'r')).unwrap();
-
-    let mut distance = 0;
-
-    if *red_occurences > 0 {
-        distance = (red_occurences - 1) * 6;
-    }
+    let red_count = views.get(&'r').copied().unwrap_or(0);
+    let mut distance = red_count * 6;
+    let mut previous = find_position('r');
 
     for i in (1..=5).rev() {
-        let mut previous = 0;
-        if map.get(&i) != None {
-            if *views.get(map.get(&i)).unwrap() != None {
-                distance += calculate_movement(previous, find_position(map.get(&i)));
-                distance += (*views.get(map.get(&i)).unwrap() - 1) * 6;
+        if let Some (&colour) = map.get(&i) {
+            if let Some (&count) = views.get(&colour) {
+                let diff = calculate_movement(previous, find_position(colour));
+                distance += (count - 1) * 6;
+                distance+=diff;
             }
-            previous = find_position(map.get(&i));
+            previous = find_position(colour);
         }
     }
+
+    println!("Total distance : {}", distance);
 }
 
 fn calculate_movement(
