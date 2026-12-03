@@ -10,10 +10,10 @@ fn main() {
             let colours = line.chars();
             let mut distance = 0;
             let mut previous = 'r';
-                for current in colours {
-                    distance += calculate_movement(find_position(previous), find_position(current));
-                    previous = current;
-                }
+            for current in colours {
+                distance += calculate_movement(find_position(previous), find_position(current));
+                previous = current;
+            }
             println!("Total distance : {}", distance);
             let input = line;
             sort_program(&input);
@@ -27,13 +27,16 @@ fn find_position(position_to_find: char) -> Option<usize> {
 }
 
 fn sort_program(program: &str) {
-    let mut map:HashMap<usize, char> = HashMap::new();
+    let mut map: HashMap<usize, char> = HashMap::new();
     let mut views: HashMap<char, usize> = HashMap::new();
     let pattern = "roygbv";
     let waypoints = program.chars();
     for waypoint in waypoints {
         *views.entry(waypoint).or_insert(0) += 1;
-        map.insert(pattern.chars().position(|x| x == waypoint).unwrap(), waypoint);
+        map.insert(
+            pattern.chars().position(|x| x == waypoint).unwrap(),
+            waypoint,
+        );
     }
     println!("{}", map.len());
     for (char, &key) in map.iter() {
@@ -48,11 +51,11 @@ fn sort_program(program: &str) {
     let mut previous = find_position('r');
 
     for i in (1..=5).rev() {
-        if let Some (&colour) = map.get(&i) {
-            if let Some (&count) = views.get(&colour) {
+        if let Some(&colour) = map.get(&i) {
+            if let Some(&count) = views.get(&colour) {
                 let diff = calculate_movement(previous, find_position(colour));
                 distance += (count - 1) * 6;
-                distance+=diff;
+                distance += diff;
             }
             previous = find_position(colour);
         }
@@ -66,7 +69,7 @@ fn calculate_movement(
     next_position_in_pattern: Option<usize>,
 ) -> usize {
     if actual_position_in_pattern == next_position_in_pattern {
-        return 6
+        return 6;
     }
 
     if actual_position_in_pattern.unwrap() > next_position_in_pattern.unwrap() {
